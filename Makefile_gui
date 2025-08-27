@@ -1,0 +1,85 @@
+CC = gcc
+CFLAGS = -Wall -Wextra -std=c99
+SDL_FLAGS = `sdl2-config --cflags --libs`
+
+# 目标文件
+TARGET_BASIC = maze_game_gui
+TARGET_ADVANCED = maze_game_gui_advanced
+TARGET_CONSOLE = maze_game
+
+# 源文件
+SOURCE_BASIC = maze_game_gui.c
+SOURCE_ADVANCED = maze_game_gui_advanced.c
+SOURCE_CONSOLE = maze_game_cross_platform.c
+
+# 默认目标 - 编译所有版本
+all: console basic advanced
+
+# 控制台版本
+console: $(TARGET_CONSOLE)
+
+$(TARGET_CONSOLE): $(SOURCE_CONSOLE)
+	$(CC) $(CFLAGS) -o $(TARGET_CONSOLE) $(SOURCE_CONSOLE)
+
+# 基础GUI版本
+basic: $(TARGET_BASIC)
+
+$(TARGET_BASIC): $(SOURCE_BASIC)
+	$(CC) $(CFLAGS) -o $(TARGET_BASIC) $(SOURCE_BASIC) $(SDL_FLAGS)
+
+# 高级GUI版本（带文字）
+advanced: $(TARGET_ADVANCED)
+
+$(TARGET_ADVANCED): $(SOURCE_ADVANCED)
+	$(CC) $(CFLAGS) -o $(TARGET_ADVANCED) $(SOURCE_ADVANCED) $(SDL_FLAGS)
+
+# 运行不同版本
+run-console: console
+	./$(TARGET_CONSOLE)
+
+run-basic: basic
+	./$(TARGET_BASIC)
+
+run-advanced: advanced
+	./$(TARGET_ADVANCED)
+
+run: run-advanced
+
+# 安装SDL2依赖（macOS）
+install-deps-mac:
+	@echo "在macOS上安装SDL2依赖..."
+	brew install sdl2
+
+# 安装SDL2依赖（Ubuntu/Debian）
+install-deps-ubuntu:
+	@echo "在Ubuntu/Debian上安装SDL2依赖..."
+	sudo apt-get update
+	sudo apt-get install libsdl2-dev
+
+# 检查SDL2是否安装
+check-sdl:
+	@echo "检查SDL2安装状态..."
+	@sdl2-config --version || echo "SDL2未安装，请运行 make install-deps-mac 或 make install-deps-ubuntu"
+
+# 清理编译文件
+clean:
+	rm -f $(TARGET_CONSOLE) $(TARGET_BASIC) $(TARGET_ADVANCED)
+
+# 帮助信息
+help:
+	@echo "可用命令:"
+	@echo "  make                    - 编译所有版本"
+	@echo "  make console            - 编译控制台版本"
+	@echo "  make basic              - 编译基础GUI版本"
+	@echo "  make advanced           - 编译高级GUI版本"
+	@echo "  make run                - 运行高级GUI版本"
+	@echo "  make run-console        - 运行控制台版本"
+	@echo "  make run-basic          - 运行基础GUI版本"
+	@echo "  make run-advanced       - 运行高级GUI版本"
+	@echo "  make install-deps-mac   - 安装macOS依赖"
+	@echo "  make install-deps-ubuntu- 安装Ubuntu依赖"
+	@echo "  make check-sdl          - 检查SDL2安装"
+	@echo "  make clean              - 清理编译文件"
+	@echo "  make help               - 显示此帮助"
+
+.PHONY: all console basic advanced run run-console run-basic run-advanced install-deps-mac install-deps-ubuntu check-sdl clean help
